@@ -1,121 +1,353 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Connexion | EDUCONNECT CI</title>
-  <style>
-    * { box-sizing: border-box; }
-    body { margin: 0; font-family: Arial, sans-serif; color: #17324d; background: #f4f8fc; }
-    header { padding: 22px; text-align: center; color: white; background: #073b70; }
-    main { width: min(92%, 460px); margin: 35px auto; padding: 25px; background: white; border-radius: 12px; box-shadow: 0 3px 12px #0000000d; }
-    label { display: block; margin-top: 16px; font-weight: bold; }
-    input { width: 100%; margin-top: 7px; padding: 12px; border: 1px solid #bdcbd9; border-radius: 7px; font-size: 16px; }
-    button { width: 100%; margin-top: 22px; padding: 13px; border: 0; border-radius: 7px; background: #087b55; color: white; font-size: 16px; font-weight: bold; cursor: pointer; }
-    button:disabled { opacity: .6; cursor: not-allowed; }
-    a { color: #087b55; }
-    #message, #message-reinitialisation { line-height: 1.5; overflow-wrap: anywhere; }
-  </style>
-</head>
-<body>
-  <header>
-    <h1>EDUCONNECT CI</h1>
-    <p>Heureux de te retrouver !</p>
-  </header>
-  <main>
-    <h2>Connexion</h2>
-    <p>Connecte-toi à ton espace apprenant.</p>
-    <form id="formConnexion">
-      <label for="email">Adresse e-mail</label>
-      <input id="email" type="email" autocomplete="email" required>
-      <label for="motdepasse">Mot de passe</label>
-      <input id="motdepasse" type="password" autocomplete="current-password" required>
-      <button id="boutonConnexion" type="submit">Se connecter</button>
-      <p style="text-align:center; margin-top:15px;">
-        <a href="#" id="motDePasseOublie">Mot de passe oublié ?</a>
-      </p>
-      <p id="message-reinitialisation" role="status" aria-live="polite"></p>
-    </form>
-    <p id="message" role="status" aria-live="polite"></p>
-    <p>Pas encore de compte ? <a href="inscription.html">Créer un compte</a></p>
-    <p><a href="index.html">Retour à l’accueil</a></p>
-  </main>
-
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="supabase.js"></script>
-  <script>
-    const formulaire = document.getElementById("formConnexion");
-    const message = document.getElementById("message");
-    const bouton = document.getElementById("boutonConnexion");
-    const lienMotDePasseOublie = document.getElementById("motDePasseOublie");
-    const messageReinitialisation = document.getElementById("message-reinitialisation");
-
-    function obtenirClient() {
-      if (!window.eduSupabase || !window.eduSupabase.auth) {
-        throw new Error("Service de connexion indisponible. Réessaie plus tard.");
-      }
-      return window.eduSupabase;
-    }
-
-    lienMotDePasseOublie.addEventListener("click", async function(event) {
-      event.preventDefault();
-      messageReinitialisation.textContent = "";
-      const email = document.getElementById("email").value.trim();
-
-      if (!email) {
-        messageReinitialisation.textContent = "Saisis d'abord ton adresse e-mail.";
-        document.getElementById("email").focus();
-        return;
-      }
-
-      try {
-        const client = obtenirClient();
-        lienMotDePasseOublie.style.pointerEvents = "none";
-        messageReinitialisation.textContent = "Envoi du lien en cours...";
-        const { error } = await client.auth.resetPasswordForEmail(email, {
-          redirectTo: "https://educonnect-ci.net/reinitialisation"
-        });
-        if (error) throw error;
-        messageReinitialisation.textContent =
-          "Si cette adresse est enregistrée, un e-mail de réinitialisation va être envoyé. Consulte ta boîte de réception et tes courriers indésirables.";
-      } catch (erreur) {
-        console.error("Erreur de réinitialisation :", erreur);
-        messageReinitialisation.textContent =
-          "Impossible d'envoyer le lien : " + (erreur.message || "erreur inconnue");
-      } finally {
-        lienMotDePasseOublie.style.pointerEvents = "";
-      }
-    });
-
-    formulaire.addEventListener("submit", async function(event) {
-      event.preventDefault();
-      message.textContent = "";
-      const email = document.getElementById("email").value.trim();
-      const motdepasse = document.getElementById("motdepasse").value;
-
-      try {
-        const client = obtenirClient();
-        bouton.disabled = true;
-        bouton.textContent = "Connexion en cours...";
-        const { data, error } = await client.auth.signInWithPassword({
-          email: email,
-          password: motdepasse
-        });
-        if (error) throw error;
-        if (data.user) {
-          window.location.href = "mon-compte.html";
-        } else {
-          throw new Error("La connexion n'a pas pu être confirmée.");
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KALYNTIS TECHNOLOGIES | Propulseur de EDUCONNECT CI — Daoukro</title>
+    <meta name="description" content="KALYNTIS TECHNOLOGIES à Daoukro (Région de l'Iffou) : Découvrez EDUCONNECT CI, notre plateforme de formation numérique, nos prestations IT et nos services de conseil.">
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0B1120;       /* Bleu nuit très chic */
+            --secondary: #1E293B;     /* Ardoise moderne */
+            --accent: #2563EB;        /* Bleu électrique */
+            --accent-hover: #1D4ED8;
+            --edu-teal: #0D9488;      /* Vert émeraude/sarcelle pour EDUCONNECT CI */
+            --edu-cyan: #06B6D4;      /* Cyan lumineux */
+            --light: #F8FAFC;
+            --white: #FFFFFF;
+            --text-dark: #0F172A;
+            --text-muted: #475569;
+            --whatsapp: #25D366;
         }
-      } catch (erreur) {
-        console.error("Erreur de connexion :", erreur);
-        message.textContent =
-          "Connexion impossible. Vérifie ton e-mail et ton mot de passe, ou confirme ton adresse e-mail si nécessaire.";
-      } finally {
-        bouton.disabled = false;
-        bouton.textContent = "Se connecter";
-      }
-    });
-  </script>
-</body>
-</html>
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            color: var(--text-dark);
+            background-color: var(--light);
+            line-height: 1.6;
+        }
+
+        /* Header & Navigation */
+        header {
+            background: rgba(11, 17, 32, 0.95);
+            backdrop-filter: blur(12px);
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: var(--white);
+            text-decoration: none;
+            letter-spacing: 0.5px;
+        }
+
+        .logo span {
+            color: var(--edu-cyan);
+        }
+
+        nav ul {
+            display: flex;
+            align-items: center;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        nav a {
+            color: #CBD5E1;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: color 0.3s;
+        }
+
+        nav a:hover {
+            color: var(--white);
+        }
+
+        .btn-edu-nav {
+            background: linear-gradient(135deg, var(--edu-teal), var(--accent));
+            color: var(--white) !important;
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            font-weight: 700;
+            box-shadow: 0 4px 12px rgba(6, 182, 212, 0.25);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .btn-edu-nav:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(6, 182, 212, 0.4);
+        }
+
+        /* Hero Section */
+        .hero {
+            background: radial-gradient(circle at top right, #1E1B4B, var(--primary) 70%);
+            color: var(--white);
+            padding: 10rem 2rem 6.5rem;
+            text-align: center;
+            position: relative;
+        }
+
+        .hero-content {
+            max-width: 880px;
+            margin: 0 auto;
+        }
+
+        .badge {
+            display: inline-block;
+            background: rgba(6, 182, 212, 0.12);
+            color: var(--edu-cyan);
+            border: 1px solid rgba(6, 182, 212, 0.3);
+            padding: 0.45rem 1.1rem;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+        }
+
+        .hero h1 {
+            font-size: 3.1rem;
+            font-weight: 800;
+            line-height: 1.18;
+            margin-bottom: 1.5rem;
+        }
+
+        .hero h1 span {
+            background: linear-gradient(to right, #2DD4BF, #38BDF8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            font-size: 1.15rem;
+            color: #CBD5E1;
+            margin-bottom: 2.5rem;
+            max-width: 720px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 0.95rem 1.8rem;
+            border-radius: 10px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: var(--white);
+            box-shadow: 0 4px 15px rgba(37, 99, 235, 0.4);
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-hover);
+            transform: translateY(-2px);
+        }
+
+        .btn-outline {
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            color: var(--white);
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .btn-outline:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Sections générales */
+        section {
+            padding: 5.5rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-header {
+            text-align: center;
+            max-width: 720px;
+            margin: 0 auto 3.5rem;
+        }
+
+        .section-tag {
+            color: var(--accent);
+            font-weight: 700;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+
+        .section-header h2 {
+            font-size: 2.3rem;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+
+        .section-header p {
+            color: var(--text-muted);
+            font-size: 1.05rem;
+        }
+
+        /* Mise en avant Projet Phare : EDUCONNECT CI */
+        .flagship-section {
+            background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+            border-radius: 24px;
+            padding: 4rem;
+            color: var(--white);
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 3rem;
+            align-items: center;
+            box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.25);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .flagship-badge {
+            background: rgba(45, 212, 191, 0.15);
+            color: #2DD4BF;
+            padding: 0.4rem 0.9rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: inline-block;
+            margin-bottom: 1rem;
+        }
+
+        .flagship-content h2 {
+            font-size: 2.4rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+        }
+
+        .flagship-content p {
+            color: #CBD5E1;
+            font-size: 1.05rem;
+            margin-bottom: 1.8rem;
+        }
+
+        .flagship-features {
+            list-style: none;
+            margin-bottom: 2rem;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.8rem;
+        }
+
+        .flagship-features li {
+            font-size: 0.95rem;
+            color: #E2E8F0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .flagship-features li span {
+            color: #2DD4BF;
+            font-weight: bold;
+        }
+
+        .flagship-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(10px);
+            padding: 2.5rem;
+            border-radius: 18px;
+            text-align: center;
+        }
+
+        .flagship-card h3 {
+            font-size: 1.4rem;
+            margin-bottom: 0.5rem;
+            color: #2DD4BF;
+        }
+
+        .flagship-card p {
+            font-size: 0.9rem;
+            color: #94A3B8;
+            margin-bottom: 1.8rem;
+        }
+
+        .btn-edu-portal {
+            background: linear-gradient(135deg, #0D9488, #0284C7);
+            color: var(--white);
+            width: 100%;
+            justify-content: center;
+            font-weight: 700;
+            padding: 1rem;
+            border-radius: 10px;
+            text-decoration: none;
+            display: inline-flex;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .btn-edu-portal:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(13, 148, 136, 0.35);
+        }
+
+        /* Grille des Services */
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 2rem;
+        }
+
+        .service-card {
+            background: var(--white);
+            padding: 2.5rem;
+            border-radius: 18px;
+            box-shadow: 0 10px 30px rgba(15, 23, 42, 0.04);
+            border: 1px solid #E2E8F0;
+            transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+        }
+
+        .service-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 20px 40px rgba(15, 23, 42, 0.08);
+            border-color: var(--accent);
+        }
+
+        .icon-box {
+            width: 56px;
+            height: 56px;
+            background: rgba(37, 99, 235, 0.08);
+            color: var(--accent);
+            border-radius: 14px;
