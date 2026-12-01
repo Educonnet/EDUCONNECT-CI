@@ -8,119 +8,54 @@
   <title>EDUCONNECT CI | Apprendre autrement</title>
   <style>
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      color: #17324d;
-      background: #f4f8fc;
-    }
-    header {
-      background: #073b70;
-      color: white;
-      padding: 20px;
-      text-align: center;
-    }
-    nav {
-      display: flex;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 18px;
-      padding: 14px;
-      background: white;
-    }
-    nav a {
-      color: #073b70;
-      text-decoration: none;
-      font-weight: bold;
-    }
-    .hero {
-      text-align: center;
-      padding: 65px 20px;
-      background: #e2efff;
-    }
-    .hero h2 {
-      font-size: clamp(28px, 6vw, 44px);
-      margin: 0 0 15px;
-    }
-    .hero p {
-      max-width: 650px;
-      margin: 0 auto 25px;
-      line-height: 1.7;
-    }
-    .btn {
-      display: inline-block;
-      margin: 6px;
-      padding: 13px 20px;
-      border-radius: 8px;
-      background: #087b55;
-      color: white;
-      text-decoration: none;
-      font-weight: bold;
-    }
+    html, body { width: 100%; max-width: 100%; margin: 0; overflow-x: hidden; }
+    body { font-family: Arial, sans-serif; color: #17324d; background: #f4f8fc; }
+    header { width: 100%; padding: 22px 16px 18px; text-align: center; color: #fff; background: #073b70; }
+    header .logo { display: block; width: min(100%, 560px); height: auto; max-height: 260px; object-fit: contain; margin: 0 auto 10px; }
+    header p { margin: 8px 0 0; }
+    nav { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 10px 20px; width: 100%; padding: 15px 18px; background: #fff; }
+    nav a { color: #073b70; text-decoration: none; font-weight: bold; padding: 5px 2px; }
+    nav a:hover { color: #087b55; }
+    .hero { width: 100%; padding: clamp(38px, 7vw, 68px) 20px; text-align: center; background: #e2efff; }
+    .hero h2 { font-size: clamp(27px, 4.5vw, 44px); line-height: 1.15; margin: 0 0 15px; }
+    .hero p { max-width: 720px; margin: 0 auto 20px; line-height: 1.7; }
+    .btn { display: inline-block; margin: 6px 4px; padding: 12px 18px; border: 0; border-radius: 8px; background: #087b55; color: #fff; text-decoration: none; font-weight: bold; text-align: center; }
     .btn.secondary { background: #073b70; }
-    main { padding: 35px 18px; }
-    .courses {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 18px;
-      max-width: 750px;
-      margin: 25px auto;
+    .directions { width: 100%; padding: 42px 20px; text-align: center; background: #f5f8fc; }
+    .directions > h2 { color: #073b70; font-size: clamp(24px, 3vw, 30px); margin: 0 0 10px; }
+    .directions > p { color: #555; margin: 0 0 28px; }
+    .direction-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; width: 100%; max-width: 1200px; margin: 0 auto; text-align: center; }
+    .direction-card { min-width: 0; min-height: 190px; margin: 0; padding: 24px 18px; background: #fff; border-radius: 14px; box-shadow: 0 3px 14px #00000012; border-top: 5px solid #087b55; }
+    .direction-card h3 { color: #073b70; margin: 0 0 12px; overflow-wrap: anywhere; }
+    .direction-card p { line-height: 1.6; color: #555; }
+    main { width: 100%; padding: 34px 20px; }
+    main > h2, #formations-gratuites > h2, #formations-payantes > h2 { text-align: center; color: #073b70; margin: 0 0 22px; }
+    .courses { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; width: 100%; max-width: 1100px; margin: 22px auto 34px; }
+    .course { min-width: 0; padding: 22px; background: #fff; border-radius: 12px; box-shadow: 0 3px 12px #0000000d; }
+    .course h3 { color: #087b55; overflow-wrap: anywhere; }
+    .course p { line-height: 1.6; }
+    #formations-gratuites, #formations-payantes { width: 100%; padding: 12px 0; }
+    footer { width: 100%; padding: 22px 16px; text-align: center; color: white; background: #073b70; }
+    footer p { margin: 0; }
+    @media (max-width: 900px) {
+      .direction-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .courses { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
-    .course {
-      padding: 22px;
-      background: white;
-      border-radius: 12px;
-      box-shadow: 0 3px 12px #0000000d;
+    @media (max-width: 600px) {
+      header { padding: 16px 12px; }
+      header .logo { width: 100%; max-width: 100%; max-height: none; }
+      nav { gap: 7px 13px; padding: 12px 10px; }
+      nav a { font-size: 14px; }
+      .hero { padding: 38px 16px; }
+      .hero p { line-height: 1.55; }
+      .btn { max-width: 100%; }
+      .directions { padding: 32px 14px; }
+      .direction-grid { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+      .direction-card { width: 100%; min-height: 0; padding: 22px 16px; }
+      main { padding: 28px 14px; }
+      .courses { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+      .course { padding: 19px; }
     }
-    .course h3 { color: #087b55; }
-    footer {
-      padding: 22px;
-      text-align: center;
-      color: white;
-      background: #073b70;
-    }
-    /* Directions commerciales EDUCONNECT CI */
-.directions {
-    padding: 45px 20px;
-    text-align: center;
-    background: #f5f8fc;
-}
-
-.directions > h2 {
-    color: #073b70;
-    font-size: 30px;
-    margin-bottom: 10px;
-}
-
-.directions > p {
-    color: #555;
-    margin-bottom: 30px;
-}
-
-.direction-card {
-    display: inline-block;
-    vertical-align: top;
-    width: min(100%, 430px);
-    min-height: 190px;
-    box-sizing: border-box;
-    margin: 12px;
-    padding: 25px;
-    text-align: center;
-    background: white;
-    border-radius: 14px;
-    box-shadow: 0 3px 14px #00000012;
-    border-top: 5px solid #087b55;
-}
-
-.direction-card h3 {
-    color: #073b70;
-    margin-bottom: 12px;
-}
-
-.direction-card p {
-    line-height: 1.7;
-    color: #555;
-}
   </style>
 </head>
 <body>
@@ -163,6 +98,8 @@
     <h2>Nos quatre directions commerciales</h2>
     <p>Découvrez l'ensemble de nos prestations.</p>
 
+    <div class="direction-grid">
+
     <div class="direction-card">
         <h3>EDUCONNECT FORMATION</h3>
         <p>Formations professionnelles et informatiques.</p>
@@ -186,6 +123,7 @@
         <p>Vidéosurveillance, réseaux et connectivité.</p>
         <a class="btn" href="securite-reseaux.html">Découvrir</a>
     </div>
+    </div>
 </section>
   <main>
     <h2 style="text-align:center">Nos domaines de formation</h2>
@@ -203,7 +141,7 @@
         <p>Prépare-toi aux exigences du monde professionnel.</p>
       </article>
     </div>
-    ```
+    
 <section id="formations-gratuites">
   <h2 style="text-align:center">Formations gratuites</h2>
   <div class="courses">
@@ -241,7 +179,7 @@
     </article>
   </div>
 </section>
-```
+
 
   </main>
 
@@ -253,4 +191,4 @@
 </script>
 </body>
 </html>
-```
+
