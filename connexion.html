@@ -1,222 +1,121 @@
-
 <!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Réinitialiser mon mot de passe | EDUCONNECT CI</title>
+  <title>Connexion | EDUCONNECT CI</title>
   <style>
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #f4f8fc;
-      color: #17324d;
-    }
-    header {
-      padding: 22px;
-      text-align: center;
-      color: white;
-      background: #073b70;
-    }
-    main {
-      width: min(92%, 460px);
-      margin: 35px auto;
-      padding: 25px;
-      background: white;
-      border-radius: 12px;
-      box-shadow: 0 3px 12px #0000000d;
-    }
-    label {
-      display: block;
-      margin-top: 16px;
-      font-weight: bold;
-    }
-    input {
-      width: 100%;
-      margin-top: 7px;
-      padding: 12px;
-      border: 1px solid #bdcbd9;
-      border-radius: 7px;
-      font-size: 16px;
-    }
-    button {
-      width: 100%;
-      margin-top: 22px;
-      padding: 13px;
-      border: 0;
-      border-radius: 7px;
-      background: #087b55;
-      color: white;
-      font-size: 16px;
-      font-weight: bold;
-      cursor: pointer;
-    }
+    body { margin: 0; font-family: Arial, sans-serif; color: #17324d; background: #f4f8fc; }
+    header { padding: 22px; text-align: center; color: white; background: #073b70; }
+    main { width: min(92%, 460px); margin: 35px auto; padding: 25px; background: white; border-radius: 12px; box-shadow: 0 3px 12px #0000000d; }
+    label { display: block; margin-top: 16px; font-weight: bold; }
+    input { width: 100%; margin-top: 7px; padding: 12px; border: 1px solid #bdcbd9; border-radius: 7px; font-size: 16px; }
+    button { width: 100%; margin-top: 22px; padding: 13px; border: 0; border-radius: 7px; background: #087b55; color: white; font-size: 16px; font-weight: bold; cursor: pointer; }
     button:disabled { opacity: .6; cursor: not-allowed; }
-    #message { line-height: 1.5; overflow-wrap: anywhere; }
     a { color: #087b55; }
+    #message, #message-reinitialisation { line-height: 1.5; overflow-wrap: anywhere; }
   </style>
 </head>
 <body>
   <header>
     <h1>EDUCONNECT CI</h1>
-    <p>Nouveau mot de passe</p>
+    <p>Heureux de te retrouver !</p>
   </header>
-
   <main>
-    <h2>Réinitialiser mon mot de passe</h2>
-    <p>Choisis un nouveau mot de passe pour ton compte.</p>
-
-    <form id="formReset" hidden>
-      <label for="nouveauMotDePasse">Nouveau mot de passe</label>
-      <input id="nouveauMotDePasse" type="password"
-             autocomplete="new-password" minlength="8" required>
-
-      <label for="confirmationMotDePasse">Confirmer le mot de passe</label>
-      <input id="confirmationMotDePasse" type="password"
-             autocomplete="new-password" minlength="8" required>
-
-      <button id="boutonReset" type="submit">
-        Enregistrer le nouveau mot de passe
-      </button>
+    <h2>Connexion</h2>
+    <p>Connecte-toi à ton espace apprenant.</p>
+    <form id="formConnexion">
+      <label for="email">Adresse e-mail</label>
+      <input id="email" type="email" autocomplete="email" required>
+      <label for="motdepasse">Mot de passe</label>
+      <input id="motdepasse" type="password" autocomplete="current-password" required>
+      <button id="boutonConnexion" type="submit">Se connecter</button>
+      <p style="text-align:center; margin-top:15px;">
+        <a href="#" id="motDePasseOublie">Mot de passe oublié ?</a>
+      </p>
+      <p id="message-reinitialisation" role="status" aria-live="polite"></p>
     </form>
-
-    <p id="message" role="status" aria-live="polite">
-      Vérification du lien de récupération...
-    </p>
-
-    <p><a href="connexion.html">Retour à la connexion</a></p>
+    <p id="message" role="status" aria-live="polite"></p>
+    <p>Pas encore de compte ? <a href="inscription.html">Créer un compte</a></p>
+    <p><a href="index.html">Retour à l’accueil</a></p>
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase.js"></script>
-<script>
+  <script>
+    const formulaire = document.getElementById("formConnexion");
+    const message = document.getElementById("message");
+    const bouton = document.getElementById("boutonConnexion");
+    const lienMotDePasseOublie = document.getElementById("motDePasseOublie");
+    const messageReinitialisation = document.getElementById("message-reinitialisation");
 
-const formulaire = document.getElementById("formReset");
-const message = document.getElementById("message");
-const bouton = document.getElementById("boutonReset");
-
-const clientSupabase = window.eduSupabase;
-
-// Vérification du lien de récupération
-async function initialiser() {
-  try {
-    if (!clientSupabase || !clientSupabase.auth) {
-      throw new Error("Service Supabase indisponible.");
+    function obtenirClient() {
+      if (!window.eduSupabase || !window.eduSupabase.auth) {
+        throw new Error("Service de connexion indisponible. Réessaie plus tard.");
+      }
+      return window.eduSupabase;
     }
 
-    const url = new URL(window.location.href);
+    lienMotDePasseOublie.addEventListener("click", async function(event) {
+      event.preventDefault();
+      messageReinitialisation.textContent = "";
+      const email = document.getElementById("email").value.trim();
 
-    const hashParams = new URLSearchParams(
-      url.hash.substring(1)
-    );
+      if (!email) {
+        messageReinitialisation.textContent = "Saisis d'abord ton adresse e-mail.";
+        document.getElementById("email").focus();
+        return;
+      }
 
-    const errorCode =
-      url.searchParams.get("error_code") ||
-      hashParams.get("error_code");
+      try {
+        const client = obtenirClient();
+        lienMotDePasseOublie.style.pointerEvents = "none";
+        messageReinitialisation.textContent = "Envoi du lien en cours...";
+        const { error } = await client.auth.resetPasswordForEmail(email, {
+          redirectTo: "https://educonnect-ci.net/reinitialisation"
+        });
+        if (error) throw error;
+        messageReinitialisation.textContent =
+          "Si cette adresse est enregistrée, un e-mail de réinitialisation va être envoyé. Consulte ta boîte de réception et tes courriers indésirables.";
+      } catch (erreur) {
+        console.error("Erreur de réinitialisation :", erreur);
+        messageReinitialisation.textContent =
+          "Impossible d'envoyer le lien : " + (erreur.message || "erreur inconnue");
+      } finally {
+        lienMotDePasseOublie.style.pointerEvents = "";
+      }
+    });
 
-    const errorDescription =
-      url.searchParams.get("error_description") ||
-      hashParams.get("error_description");
+    formulaire.addEventListener("submit", async function(event) {
+      event.preventDefault();
+      message.textContent = "";
+      const email = document.getElementById("email").value.trim();
+      const motdepasse = document.getElementById("motdepasse").value;
 
-    if (errorCode) {
-      throw new Error(
-        errorDescription ||
-        "Le lien de récupération est invalide ou expiré."
-      );
-    }
-
-    // Supabase JS v2 traite automatiquement les liens
-    // de récupération si detectSessionInUrl est activé.
-    const { data, error } =
-      await clientSupabase.auth.getSession();
-
-    if (error) throw error;
-
-    const session = data?.session;
-
-    if (!session) {
-      throw new Error(
-        "Aucune session de récupération détectée. " +
-        "Utilise le lien reçu par e-mail."
-      );
-    }
-
-    console.log(
-      "Session détectée :",
-      session.user.email
-    );
-
-    // Afficher le formulaire
-    formulaire.hidden = false;
-
-    message.textContent =
-      "Lien valide. Tu peux maintenant choisir ton nouveau mot de passe.";
-
-  } catch (erreur) {
-    console.error("Erreur de récupération :", erreur);
-    message.textContent = erreur.message;
-    formulaire.hidden = true;
-  }
-}
-
-// Enregistrement du nouveau mot de passe
-formulaire.addEventListener("submit", async function(event) {
-  event.preventDefault();
-
-  const nouveau =
-    document.getElementById("nouveauMotDePasse").value;
-
-  const confirmation =
-    document.getElementById("confirmationMotDePasse").value;
-
-  if (nouveau.length < 8) {
-    message.textContent =
-      "Le mot de passe doit contenir au moins 8 caractères.";
-    return;
-  }
-
-  if (nouveau !== confirmation) {
-    message.textContent =
-      "Les deux mots de passe ne correspondent pas.";
-    return;
-  }
-
-  try {
-    bouton.disabled = true;
-    bouton.textContent = "Enregistrement...";
-    message.textContent =
-      "Mise à jour du mot de passe en cours...";
-
-    const { error } =
-      await clientSupabase.auth.updateUser({
-        password: nouveau
-      });
-
-    if (error) throw error;
-
-    message.textContent =
-      "Mot de passe modifié avec succès.";
-
-    await clientSupabase.auth.signOut();
-
-    window.location.href = "/connexion";
-
-  } catch (erreur) {
-    console.error("Erreur de modification :", erreur);
-
-    message.textContent =
-      "Impossible de modifier le mot de passe : " +
-      erreur.message;
-
-    bouton.disabled = false;
-    bouton.textContent =
-      "Enregistrer le nouveau mot de passe";
-  }
-});
-
-initialiser();
-
+      try {
+        const client = obtenirClient();
+        bouton.disabled = true;
+        bouton.textContent = "Connexion en cours...";
+        const { data, error } = await client.auth.signInWithPassword({
+          email: email,
+          password: motdepasse
+        });
+        if (error) throw error;
+        if (data.user) {
+          window.location.href = "mon-compte.html";
+        } else {
+          throw new Error("La connexion n'a pas pu être confirmée.");
+        }
+      } catch (erreur) {
+        console.error("Erreur de connexion :", erreur);
+        message.textContent =
+          "Connexion impossible. Vérifie ton e-mail et ton mot de passe, ou confirme ton adresse e-mail si nécessaire.";
+      } finally {
+        bouton.disabled = false;
+        bouton.textContent = "Se connecter";
+      }
+    });
   </script>
 </body>
 </html>
